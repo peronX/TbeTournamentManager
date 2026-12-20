@@ -9,6 +9,10 @@ namespace TbeTournamentManager.Wpf.Views
         public MainWindow()
         {
             InitializeComponent();
+
+            // Versionsnummer in der Titelleiste, z. B. „TBE Schleifchenturnier 0.9.0“
+            if (typeof(MainWindow).Assembly.GetName().Version is { } version)
+                Title += $" {version.ToString(3)}";
         }
 
         private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)

@@ -30,6 +30,14 @@ dotnet publish TbeTournamentManager.Wpf/TbeTournamentManager.Wpf.csproj -p:Publi
 ```
 
 Das Ergebnis liegt in `TbeTournamentManager.Wpf/bin/Release/publish`.
+
+Release-ZIP bauen (mit leerer Datenbank, Version aus dem csproj, danach wird sie hochgezählt):
+
+```
+powershell -ExecutionPolicy Bypass -File .\build-release.ps1
+```
+
+Die ZIP landet in `releases/`. Mit `-Next Minor` bzw. `-Next Major` wird stärker hochgezählt, `-Tag` legt den Git-Tag an.
 Technik: C# / WPF (.NET 8), SQLite, NAudio, CommunityToolkit.Mvvm.
 
 ## Lizenz

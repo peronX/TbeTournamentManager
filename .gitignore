@@ -373,3 +373,6 @@ TbeTournamentManager.Wpf/Data/*.db
 
 # Veröffentlichungsprofil (eigenständige win-x64-Version) gehört zum Projekt
 !TbeTournamentManager.Wpf/Properties/PublishProfiles/FolderProfile.pubxml
+
+# Release-ZIPs aus build-release.ps1
+releases/
