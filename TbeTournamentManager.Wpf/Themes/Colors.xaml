@@ -1,0 +1,58 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dunkles, modernes Farbschema. Grün (Runde aktiv) und Violett (Sieger) aus der WinForms-Version übernommen. -->
+    <Color x:Key="BackgroundColor">#17191E</Color>
+    <Color x:Key="SurfaceColor">#22252C</Color>
+    <Color x:Key="SurfaceAltColor">#2C3038</Color>
+    <Color x:Key="CardBorderColor">#343943</Color>
+    <Color x:Key="PanelColor">#2C3038</Color>
+    <Color x:Key="MutedColor">#3A3F49</Color>
+    <Color x:Key="SeparatorColor">#4A505C</Color>
+    <Color x:Key="TextSecondaryColor">#A3AAB6</Color>
+    <Color x:Key="TextTertiaryColor">#6C7380</Color>
+    <Color x:Key="AccentGreenColor">#22B14C</Color>
+    <Color x:Key="AccentBlueColor">#2F8CF0</Color>
+    <Color x:Key="AccentGoldColor">#F2B33D</Color>
+    <Color x:Key="DangerColor">#E5484D</Color>
+    <Color x:Key="HighlightColor">#EE82EE</Color>
+
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAltColor}" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource CardBorderColor}" />
+    <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+    <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}" />
+    <SolidColorBrush x:Key="SeparatorBrush" Color="{StaticResource SeparatorColor}" />
+    <SolidColorBrush x:Key="ForegroundBrush" Color="White" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="{StaticResource TextTertiaryColor}" />
+
+    <SolidColorBrush x:Key="AccentGreenBrush" Color="{StaticResource AccentGreenColor}" />
+    <SolidColorBrush x:Key="AccentBlueBrush" Color="{StaticResource AccentBlueColor}" />
+    <SolidColorBrush x:Key="AccentGoldBrush" Color="{StaticResource AccentGoldColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <!-- Hervorhebung Sieger (vorher Color.Violet) -->
+    <SolidColorBrush x:Key="HighlightBrush" Color="{StaticResource HighlightColor}" />
+
+    <!-- halbtransparente Varianten für Status-Badges -->
+    <SolidColorBrush x:Key="AccentGreenSoftBrush" Color="{StaticResource AccentGreenColor}" Opacity="0.16" />
+    <SolidColorBrush x:Key="AccentBlueSoftBrush" Color="{StaticResource AccentBlueColor}" Opacity="0.16" />
+    <SolidColorBrush x:Key="AccentGoldSoftBrush" Color="{StaticResource AccentGoldColor}" Opacity="0.16" />
+    <SolidColorBrush x:Key="HighlightSoftBrush" Color="{StaticResource HighlightColor}" Opacity="0.18" />
+    <SolidColorBrush x:Key="NeutralSoftBrush" Color="White" Opacity="0.08" />
+
+    <SolidColorBrush x:Key="NameCellBrush" Color="White" />
+
+    <!-- Namen nach Geschlecht: hell auf dunklem Namensschild, dunkel auf dem violetten Sieger-Schild -->
+    <SolidColorBrush x:Key="MaleNameBrush" Color="#7DBDFF" />
+    <SolidColorBrush x:Key="FemaleNameBrush" Color="#FF8FCB" />
+    <SolidColorBrush x:Key="MaleNameOnHighlightBrush" Color="#0F3A85" />
+    <SolidColorBrush x:Key="FemaleNameOnHighlightBrush" Color="#7E0A50" />
+    <SolidColorBrush x:Key="NameTextBrush" Color="#1B1D22" />
+    <SolidColorBrush x:Key="NamePlateBrush" Color="#D914171C" />
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#474D59" />
+    <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="#2A2E36" />
+    <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#5D6470" />
+
+</ResourceDictionary>

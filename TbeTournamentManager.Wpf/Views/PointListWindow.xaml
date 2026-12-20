@@ -1,0 +1,250 @@
+<Window x:Class="TbeTournamentManager.Wpf.Views.PointListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:TbeTournamentManager.Wpf.ViewModels"
+        xmlns:conv="clr-namespace:TbeTournamentManager.Wpf.Converters"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:PointListViewModel}"
+        Icon="/Assets/Images/app.ico" Title="Punkte-Tabelle" Width="860" Height="780" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="de-DE"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource ForegroundBrush}">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/TbeTournamentManager.Wpf;component/Themes/DarkGrid.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <conv:ShareWidthConverter x:Key="ShareWidth" />
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="24,20,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Kopf: Titel mit Übersicht, rechts die Suche -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <Border Width="46" Height="46" CornerRadius="12" Background="{StaticResource AccentGoldBrush}">
+                    <TextBlock Text="&#xE734;" Style="{StaticResource IconTextStyle}" FontSize="22" Foreground="White" />
+                </Border>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Punkte" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="26" />
+                    <TextBlock Text="{Binding Summary}" FontFamily="Segoe UI" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Grid.Column="1" Width="280" Height="40" CornerRadius="20" VerticalAlignment="Center"
+                    Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                <Grid Margin="14,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="15" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="Name suchen …  (Strg+F)" FontFamily="Segoe UI" FontSize="15" Margin="10,0,0,0"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextTertiaryBrush}" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBox x:Name="SearchBox" Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White"
+                             FontFamily="Segoe UI" FontSize="15" Margin="8,0,0,0" VerticalContentAlignment="Center" />
+                    <Button Grid.Column="2" Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                            ToolTip="Suche leeren" Cursor="Hand" Click="ClearSearch_Click" Padding="6"
+                            Foreground="{StaticResource TextSecondaryBrush}" Background="Transparent" BorderThickness="0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="10">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Legende -->
+        <Grid Grid.Row="1" Margin="0,20,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Herren" FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{StaticResource MaleNameBrush}" />
+                <TextBlock Text="Damen" FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0"
+                           Foreground="{StaticResource FemaleNameBrush}" />
+                <TextBlock Text="=  geteilter Platz" FontFamily="Segoe UI" FontSize="14" Margin="16,0,0,0"
+                           Foreground="{StaticResource TextTertiaryBrush}" />
+            </StackPanel>
+
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontFamily="Segoe UI" FontSize="13"
+                       Foreground="{StaticResource TextTertiaryBrush}"
+                       Text="Zum Sortieren auf eine Spaltenüberschrift klicken" />
+        </Grid>
+
+        <!-- Tabelle -->
+        <Border Grid.Row="2" CornerRadius="12" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" ClipToBounds="True">
+            <Grid>
+                <DataGrid x:Name="PointsGrid" ItemsSource="{Binding RowsView}" Style="{StaticResource DarkGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Platz" Width="86" SortMemberPath="Rank">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PointRow}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource RankBadgeStyle}">
+                                            <TextBlock Text="{Binding Rank}" Style="{StaticResource RankTextStyle}" />
+                                        </Border>
+                                        <TextBlock Text="=" FontFamily="Segoe UI" FontSize="15" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextTertiaryBrush}" ToolTip="Geteilter Platz: gleich viele Schleifchen"
+                                                   Visibility="{Binding IsSharedRank, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Name" Width="2*" MinWidth="180" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PointRow}">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource NameCellStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Schleifchen" Width="1.4*" MinWidth="170" SortMemberPath="Points">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PointRow}">
+                                    <Grid Margin="11,0,16,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Points, StringFormat=0.##}" FontFamily="Segoe UI" FontSize="17"
+                                                   FontWeight="Bold" VerticalAlignment="Center" />
+                                        <!-- Balken im Verhältnis zum Führenden -->
+                                        <Border Grid.Column="1" Height="6" CornerRadius="3" VerticalAlignment="Center"
+                                                Background="{StaticResource MutedBrush}">
+                                            <Border Height="6" CornerRadius="3" HorizontalAlignment="Left"
+                                                    Background="{StaticResource AccentGreenBrush}">
+                                                <Border.Width>
+                                                    <MultiBinding Converter="{StaticResource ShareWidth}">
+                                                        <Binding Path="PointsShare" />
+                                                        <Binding Path="ActualWidth" RelativeSource="{RelativeSource AncestorType=Border}" />
+                                                    </MultiBinding>
+                                                </Border.Width>
+                                            </Border>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Spiele" Width="96" SortMemberPath="PlayedMatches">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PointRow}">
+                                    <TextBlock Text="{Binding PlayedMatches}" Style="{StaticResource NumberCellStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Ausgesetzt" Width="110" SortMemberPath="SkippedTime">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PointRow}">
+                                    <TextBlock Text="{Binding SkippedTime}" Style="{StaticResource NumberCellStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- leere Liste -->
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding VisibleCount}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="&#xE734;" FontFamily="{StaticResource IconFont}" FontSize="40" HorizontalAlignment="Center"
+                               Foreground="{StaticResource TextTertiaryBrush}" />
+                    <TextBlock Text="{Binding EmptyText}" FontFamily="Segoe UI" FontSize="16" Margin="0,12,0,0"
+                               HorizontalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Fuß: Schließen -->
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock FontFamily="Segoe UI" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="Gleich viele Schleifchen ergeben den gleichen Platz. Plätze aus dem Stechen sind bereits eingerechnet." />
+            <Button Grid.Column="1" Click="Playoff_Click" IsEnabled="{Binding CanPlayoff}" ToolTipService.ShowOnDisabled="True" MinWidth="130" Margin="20,0,0,0"
+                    Visibility="{Binding ShowPlayoff, Converter={StaticResource BoolToVis}}"
+                    Style="{StaticResource SecondaryButtonStyle}" AutomationProperties.Name="{Binding PlayoffText}"
+                    ToolTip="Bei gleichen Schleifchen die Plätze 1–3 im Doppel ausspielen bzw. die Plätze anzeigen (nicht während einer laufenden Runde)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE7C1;" FontSize="15" Margin="0,0,10,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource IconTextStyle}">
+                                <Setter Property="Foreground" Value="{StaticResource AccentGoldBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False">
+                                        <Setter Property="Foreground" Value="{StaticResource DisabledForegroundBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding PlayoffText}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Content="Schließen" IsCancel="True" Click="Close_Click" MinWidth="130" Margin="20,0,0,0"
+                    Style="{StaticResource PrimaryButtonStyle}" />
+        </Grid>
+    </Grid>
+</Window>

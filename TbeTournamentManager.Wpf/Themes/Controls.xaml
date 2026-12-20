@@ -1,0 +1,411 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
+
+    <!-- ================================================================ Karten / Texte (Hauptansicht) -->
+
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="20,16" />
+    </Style>
+
+    <!-- kleine Überschrift in Großbuchstaben (z. B. RUNDE, AUSSETZEN) -->
+    <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="IconTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Tastenkürzel-Hinweis in Buttons (F5, F6, F7) -->
+    <Style x:Key="KeyHintStyle" TargetType="Border">
+        <Setter Property="Background" Value="#33FFFFFF" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Großer, farbiger Aktions-Button (Auslosen / Start / Stop). Farbe über Background. -->
+    <Style x:Key="ActionButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- erhabener Button: Vorderseite (Face) liegt auf einem dunkleren Sockel (Lip) und senkt sich beim Drücken -->
+                    <Grid x:Name="Root">
+                        <Border x:Name="Lip" Background="{TemplateBinding Background}" CornerRadius="12" Margin="0,5,0,0" />
+                        <Border x:Name="LipShade" Background="Black" Opacity="0.4" CornerRadius="12" Margin="0,5,0,0" />
+                        <Grid x:Name="Face" Margin="0,0,0,5">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" />
+                            <Border x:Name="Gloss" CornerRadius="12" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#40FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="0.55" />
+                                        <GradientStop Color="#24000000" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="Overlay" Background="White" Opacity="0" CornerRadius="12" IsHitTestVisible="False" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0.12" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0" />
+                            <Setter TargetName="Gloss" Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Face" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform Y="5" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource DisabledBackgroundBrush}" />
+                            <Setter TargetName="Lip" Property="Background" Value="{StaticResource DisabledBackgroundBrush}" />
+                            <Setter TargetName="Gloss" Property="Opacity" Value="0" />
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0" />
+                            <Setter Property="Foreground" Value="{StaticResource DisabledForegroundBrush}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Dezenter Button mit Rahmen (Punktestand, Plätze ausspielen, Einstellung) -->
+    <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- erhabener Button: Vorderseite (Face) liegt auf einem dunkleren Sockel (Lip) und senkt sich beim Drücken -->
+                    <Grid x:Name="Root">
+                        <Border x:Name="Lip" Background="{TemplateBinding Background}" CornerRadius="10" Margin="0,4,0,0" />
+                        <Border x:Name="LipShade" Background="Black" Opacity="0.4" CornerRadius="10" Margin="0,4,0,0" />
+                        <Grid x:Name="Face" Margin="0,0,0,4">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" />
+                            <Border x:Name="Gloss" CornerRadius="10" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#40FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="0.55" />
+                                        <GradientStop Color="#24000000" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="Overlay" Background="White" Opacity="0" CornerRadius="10" IsHitTestVisible="False" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0.12" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0" />
+                            <Setter TargetName="Gloss" Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Face" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform Y="4" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource DisabledBackgroundBrush}" />
+                            <Setter TargetName="Lip" Property="Background" Value="{StaticResource DisabledBackgroundBrush}" />
+                            <Setter TargetName="Gloss" Property="Opacity" Value="0" />
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0" />
+                            <Setter Property="Foreground" Value="{StaticResource DisabledForegroundBrush}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ================================================================ Spielfeld -->
+
+    <!-- Sieger-/Unentschieden-Buttons auf dem Spielfeld -->
+    <Style x:Key="CourtButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource NameCellBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="Foreground" Value="{StaticResource NameTextBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- erhabener Button: Vorderseite (Face) liegt auf einem dunkleren Sockel (Lip) und senkt sich beim Drücken -->
+                    <Grid x:Name="Root">
+                        <Border x:Name="Lip" Background="{TemplateBinding Background}" CornerRadius="16" Margin="0,6,0,0">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.35" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="LipShade" Background="Black" Opacity="0.4" CornerRadius="16" Margin="0,6,0,0" />
+                        <Grid x:Name="Face" Margin="0,0,0,6">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" />
+                            <Border x:Name="Gloss" CornerRadius="16" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#40FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="0.55" />
+                                        <GradientStop Color="#24000000" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="Overlay" Background="White" Opacity="0" CornerRadius="16" IsHitTestVisible="False" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0.12" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0" />
+                            <Setter TargetName="Gloss" Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Face" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform Y="6" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.35" />
+                            <Setter TargetName="Lip" Property="Effect" Value="{x:Null}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Namensschild eines Spielers: dunkle, halbtransparente Tafel direkt auf dem Feld (bewusst kein Kasten wie ein Eingabefeld) -->
+    <Style x:Key="NameCellStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource NamePlateBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource ForegroundBrush}" />
+        <Setter Property="CornerRadius" Value="37" />
+        <Setter Property="Height" Value="74" />
+        <Setter Property="Margin" Value="0,5" />
+    </Style>
+
+    <!-- Schriftfarbe kommt vom umgebenden Namensschild bzw. Button -->
+    <Style x:Key="NameTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="36" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Margin" Value="20,0" />
+    </Style>
+
+    <!--
+        Spielername in Blau (Herr) bzw. Rosa (Dame). DataContext ist ein PlayerSlotViewModel.
+        Auf dem violetten Sieger-Schild (Tag="Highlight" am umgebenden Border) dunkle Varianten, damit es lesbar bleibt.
+    -->
+    <Style x:Key="GenderNameTextStyle" TargetType="TextBlock" BasedOn="{StaticResource NameTextStyle}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Gender}" Value="M">
+                <Setter Property="Foreground" Value="{StaticResource MaleNameBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Gender}" Value="F">
+                <Setter Property="Foreground" Value="{StaticResource FemaleNameBrush}" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Gender}" Value="M" />
+                    <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="Highlight" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Foreground" Value="{StaticResource MaleNameOnHighlightBrush}" />
+            </MultiDataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Gender}" Value="F" />
+                    <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="Highlight" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Foreground" Value="{StaticResource FemaleNameOnHighlightBrush}" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Kleiner runder Icon-Knopf im Namensschild (ausgeschieden / wieder mitspielen). Hover-Farbe über Tag. -->
+    <Style x:Key="PlateIconButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Tag" Value="{StaticResource DangerBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Ellipse x:Name="Bg" Fill="#22FFFFFF" Stroke="#40FFFFFF" StrokeThickness="1" />
+                        <TextBlock x:Name="Icon" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Opacity="0.75"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Fill" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="Icon" Property="Opacity" Value="1" />
+                            <Setter TargetName="Icon" Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Opacity" Value="0.7" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Text-Button im dunklen Design (Admin-Fenster usw.) -->
+    <Style x:Key="TextButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource MutedBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="MinHeight" Value="35" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- erhabener Button: Vorderseite (Face) liegt auf einem dunkleren Sockel (Lip) und senkt sich beim Drücken -->
+                    <Grid x:Name="Root">
+                        <Border x:Name="Lip" Background="{TemplateBinding Background}" CornerRadius="5" Margin="0,3,0,0" />
+                        <Border x:Name="LipShade" Background="Black" Opacity="0.4" CornerRadius="5" Margin="0,3,0,0" />
+                        <Grid x:Name="Face" Margin="0,0,0,3">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" />
+                            <Border x:Name="Gloss" CornerRadius="5" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#40FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="0.55" />
+                                        <GradientStop Color="#24000000" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="Overlay" Background="White" Opacity="0" CornerRadius="5" IsHitTestVisible="False" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0.12" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="0" />
+                            <Setter TargetName="Gloss" Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Face" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform Y="3" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource TextButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource AccentGreenBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Eingabefeld (Admin) -->
+    <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="4,2" />
+        <Style.Triggers>
+            <Trigger Property="Validation.HasError" Value="True">
+                <Setter Property="ToolTip" Value="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="HeadingTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+    </Style>
+
+    <Style x:Key="LabelTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Tabellen (Spieler / Punkte) -->
+    <Style x:Key="GridStyle" TargetType="DataGrid">
+        <Setter Property="Foreground" Value="Black" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="RowBackground" Value="White" />
+        <Setter Property="AlternatingRowBackground" Value="#F2F2F2" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="#DDDDDD" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="RowHeight" Value="28" />
+        <Setter Property="ColumnHeaderHeight" Value="32" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="CanUserResizeRows" Value="False" />
+        <Setter Property="SelectionMode" Value="Single" />
+    </Style>
+
+</ResourceDictionary>

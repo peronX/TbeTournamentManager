@@ -1,0 +1,391 @@
+<UserControl x:Class="TbeTournamentManager.Wpf.Views.CourtView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:TbeTournamentManager.Wpf.ViewModels"
+             xmlns:enums="clr-namespace:TbeTournamentManager.Wpf.Application.Enums"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CourtViewModel}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Inhalt eines Namensschilds: Name und rechts der Knopf „ausgeschieden“ -->
+        <DataTemplate x:Key="PlayerPlateTemplate" DataType="{x:Type vm:PlayerSlotViewModel}">
+            <Grid>
+                <TextBlock Text="{Binding Name}" Margin="62,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource GenderNameTextStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRetired}" Value="True">
+                                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                                    <Setter Property="Opacity" Value="0.5" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Button Content="&#xE8F8;" Style="{StaticResource PlateIconButtonStyle}" HorizontalAlignment="Right" Margin="0,0,12,0"
+                        Command="{Binding ActionCommand}" Visibility="{Binding CanAct, Converter={StaticResource BoolToVis}}"
+                        ToolTip="Spieler scheidet aus dem Turnier aus" AutomationProperties.Name="Spieler scheidet aus" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Stechen: Eingabefeld für die Spielpunkte eines Teams -->
+        <Style x:Key="ScoreBoxStyle" TargetType="TextBox">
+            <Setter Property="Width" Value="110" />
+            <Setter Property="Margin" Value="14,5,0,5" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="56" />
+            <Setter Property="MaxLength" Value="2" />
+            <Setter Property="Foreground" Value="{StaticResource NameTextBrush}" />
+            <Setter Property="Background" Value="{StaticResource NameCellBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentGoldBrush}" />
+            <Setter Property="BorderThickness" Value="4" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- Namensfeld: violett hervorgehoben, wenn das Team gewonnen hat bzw. bei Unentschieden -->
+        <Style x:Key="TeamANameCell" TargetType="Border" BasedOn="{StaticResource NameCellStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTeamAHighlighted}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource NameTextBrush}" />
+                    <Setter Property="Tag" Value="Highlight" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TeamBNameCell" TargetType="Border" BasedOn="{StaticResource NameCellStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTeamBHighlighted}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource NameTextBrush}" />
+                    <Setter Property="Tag" Value="Highlight" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- Stechen: der Spieler, der selbst um den Platz spielt, bekommt einen goldenen Rahmen -->
+        <Style x:Key="TeamAContenderCell" TargetType="Border" BasedOn="{StaticResource TeamANameCell}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTeamAContender}" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentGoldBrush}" />
+                    <Setter Property="BorderThickness" Value="6" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TeamBContenderCell" TargetType="Border" BasedOn="{StaticResource TeamBNameCell}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTeamBContender}" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentGoldBrush}" />
+                    <Setter Property="BorderThickness" Value="6" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- Pokal für „Sieg“ (24×24, Henkel als Aussparung) -->
+        <Geometry x:Key="TrophyGeometry">F0 M7,2.5 H17 V4.5 H20.5 V8 C20.5,10.4 18.8,12.3 16.5,12.7 C15.8,14.4 14.4,15.6 13,16 V18.5 H16.5 V21.5 H7.5 V18.5 H11 V16 C9.6,15.6 8.2,14.4 7.5,12.7 C5.2,12.3 3.5,10.4 3.5,8 V4.5 H7 Z M7,6.5 H5.5 V8 C5.5,9.2 6.2,10.2 7.3,10.6 C7.1,9.8 7,9 7,8.2 Z M17,6.5 V8.2 C17,9 16.9,9.8 16.7,10.6 C17.8,10.2 18.5,9.2 18.5,8 V6.5 Z</Geometry>
+
+        <!-- Ergebnis-Knöpfe: dunkle Glastafel wie die Namensschilder, ausgewählt violett leuchtend wie die Namensfelder.
+             Symbol und Text nehmen die Vordergrundfarbe; Tag = Eckenradius. -->
+        <Style x:Key="ResultButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource NamePlateBrush}" />
+            <Setter Property="BorderBrush" Value="#38FFFFFF" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Foreground" Value="{StaticResource AccentGoldBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Tag">
+                <Setter.Value>
+                    <CornerRadius>28</CornerRadius>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.45" />
+                                </Border.Effect>
+                            </Border>
+                            <Border CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" IsHitTestVisible="False"
+                                    Margin="{TemplateBinding BorderThickness}">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#2EFFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="0.5" />
+                                        <GradientStop Color="#1A000000" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="Overlay" Background="White" Opacity="0" IsHitTestVisible="False"
+                                    CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Overlay" Property="Opacity" Value="0.10" />
+                                <Setter Property="BorderBrush" Value="#80FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.94" ScaleY="0.94" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.3" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ausgewählt: violett mit Leuchten, Symbol und Text dunkel (wie die hervorgehobenen Namensfelder);
+             der Pokal leuchtet nur beim Sieg, bei Unentschieden nur der Mittelknopf -->
+        <Style x:Key="TeamAButton" TargetType="Button" BasedOn="{StaticResource ResultButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.TeamA}">
+                    <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                    <Setter Property="BorderBrush" Value="#FFF9C8F9" />
+                    <Setter Property="Foreground" Value="{StaticResource NameTextBrush}" />
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="{StaticResource HighlightColor}" BlurRadius="28" ShadowDepth="0" Opacity="0.8" />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TeamBButton" TargetType="Button" BasedOn="{StaticResource ResultButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.TeamB}">
+                    <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                    <Setter Property="BorderBrush" Value="#FFF9C8F9" />
+                    <Setter Property="Foreground" Value="{StaticResource NameTextBrush}" />
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="{StaticResource HighlightColor}" BlurRadius="28" ShadowDepth="0" Opacity="0.8" />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DrawButton" TargetType="Button" BasedOn="{StaticResource ResultButtonStyle}">
+            <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+            <Setter Property="Tag">
+                <Setter.Value>
+                    <CornerRadius>44</CornerRadius>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDraw}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                    <Setter Property="BorderBrush" Value="#FFF9C8F9" />
+                    <Setter Property="Foreground" Value="{StaticResource NameTextBrush}" />
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="{StaticResource HighlightColor}" BlurRadius="28" ShadowDepth="0" Opacity="0.8" />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Inhalt der Sieg-Knöpfe: Pokal und „SIEG“ -->
+        <DataTemplate x:Key="WinContentTemplate">
+            <StackPanel>
+                <Path Data="{StaticResource TrophyGeometry}" Width="54" Height="54" Stretch="Uniform"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                <TextBlock Text="SIEG" FontFamily="Segoe UI" FontWeight="Bold" FontSize="22" HorizontalAlignment="Center" Margin="0,6,0,0"
+                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Ergebnis-Badge oben rechts -->
+        <Style x:Key="ResultBadgeStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="Padding" Value="24,8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+            <Setter Property="Tag" Value="{StaticResource TextSecondaryBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasMatch}" Value="False">
+                    <Setter Property="Tag" Value="{StaticResource TextTertiaryBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.TeamA}">
+                    <Setter Property="Background" Value="{StaticResource HighlightSoftBrush}" />
+                    <Setter Property="Tag" Value="{StaticResource HighlightBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.TeamB}">
+                    <Setter Property="Background" Value="{StaticResource HighlightSoftBrush}" />
+                    <Setter Property="Tag" Value="{StaticResource HighlightBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.Draw}">
+                    <Setter Property="Background" Value="{StaticResource HighlightSoftBrush}" />
+                    <Setter Property="Tag" Value="{StaticResource HighlightBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ResultBadgeTextStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="Text" Value="Offen" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasMatch}" Value="False">
+                    <Setter Property="Text" Value="Frei" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.TeamA}">
+                    <Setter Property="Text" Value="Sieg oben" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.TeamB}">
+                    <Setter Property="Text" Value="Sieg unten" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Result}" Value="{x:Static enums:MatchResult.Draw}">
+                    <Setter Property="Text" Value="Unentschieden" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Feste Designgröße; die Viewbox im MainWindow skaliert das Feld passend zur Fenstergröße -->
+    <Border Width="680" Height="1160" Style="{StaticResource CardStyle}" CornerRadius="32" BorderThickness="2" Padding="22">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Kopf: Feldname + Ergebnis -->
+            <Grid Margin="8,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="52"
+                               Foreground="{StaticResource ForegroundBrush}" />
+                    <TextBlock Text="{Binding PlayoffCaption}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="28"
+                               Foreground="{StaticResource AccentGoldBrush}"
+                               Visibility="{Binding IsPlayoff, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+                <Border Grid.Column="1" Style="{StaticResource ResultBadgeStyle}">
+                    <TextBlock Style="{StaticResource ResultBadgeTextStyle}"
+                               Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" />
+                </Border>
+            </Grid>
+
+            <!-- Spielfeld -->
+            <Border Grid.Row="1" CornerRadius="22">
+                <Border.Background>
+                    <ImageBrush ImageSource="/Assets/Images/court.png" Stretch="Fill" />
+                </Border.Background>
+
+                <Grid Margin="20,28">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Team A (oben) -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{StaticResource TeamAContenderCell}">
+                                <ContentControl Content="{Binding SlotA1}" ContentTemplate="{StaticResource PlayerPlateTemplate}" Focusable="False" />
+                            </Border>
+                            <Border Style="{StaticResource TeamANameCell}">
+                                <ContentControl Content="{Binding SlotA2}" ContentTemplate="{StaticResource PlayerPlateTemplate}" Focusable="False" />
+                            </Border>
+                        </StackPanel>
+                        <Button Grid.Column="1" Width="110" Margin="14,5,0,5" Command="{Binding TeamAWinCommand}"
+                                Style="{StaticResource TeamAButton}" ToolTip="Team oben gewinnt" AutomationProperties.Name="Team oben gewinnt"
+                                Visibility="{Binding IsNormalMatch, Converter={StaticResource BoolToVis}}"
+                                ContentTemplate="{StaticResource WinContentTemplate}" Content="" />
+                        <TextBox Grid.Column="1" Style="{StaticResource ScoreBoxStyle}"
+                                 Text="{Binding ScoreAText, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsPlayoff, Converter={StaticResource BoolToVis}}"
+                                 GotKeyboardFocus="ScoreBox_GotKeyboardFocus"
+                                 ToolTip="Spielpunkte Team oben" AutomationProperties.Name="Spielpunkte Team oben">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SaveScoreCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </Grid>
+
+                    <!-- Unentschieden (Mitte) -->
+                    <Button Grid.Row="2" Width="380" Height="88" HorizontalAlignment="Center"
+                            Visibility="{Binding IsNormalMatch, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding SetDrawCommand}" Style="{StaticResource DrawButton}"
+                            ToolTip="Unentschieden" AutomationProperties.Name="Unentschieden">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Gleichheitszeichen im Kreis -->
+                            <Grid Width="50" Height="50" VerticalAlignment="Center">
+                                <Ellipse StrokeThickness="3.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Rectangle Width="24" Height="5" RadiusX="2.5" RadiusY="2.5"
+                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <Rectangle Width="24" Height="5" RadiusX="2.5" RadiusY="2.5" Margin="0,6,0,0"
+                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Unentschieden" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="32"
+                                       VerticalAlignment="Center" Margin="16,0,6,0" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Stechen: Spielpunkte speichern (gleiche Punkte = Unentschieden) -->
+                    <Button Grid.Row="2" Width="300" Height="110" HorizontalAlignment="Center"
+                            Visibility="{Binding IsPlayoff, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding SaveScoreCommand}" Style="{StaticResource CourtButtonStyle}"
+                            ToolTip="Spielpunkte speichern" AutomationProperties.Name="Spielpunkte speichern">
+                        <TextBlock Text="Speichern" Style="{StaticResource NameTextStyle}" />
+                    </Button>
+
+                    <!-- Team B (unten) -->
+                    <Grid Grid.Row="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{StaticResource TeamBContenderCell}">
+                                <ContentControl Content="{Binding SlotB1}" ContentTemplate="{StaticResource PlayerPlateTemplate}" Focusable="False" />
+                            </Border>
+                            <Border Style="{StaticResource TeamBNameCell}">
+                                <ContentControl Content="{Binding SlotB2}" ContentTemplate="{StaticResource PlayerPlateTemplate}" Focusable="False" />
+                            </Border>
+                        </StackPanel>
+                        <Button Grid.Column="1" Width="110" Margin="14,5,0,5" Command="{Binding TeamBWinCommand}"
+                                Style="{StaticResource TeamBButton}" ToolTip="Team unten gewinnt" AutomationProperties.Name="Team unten gewinnt"
+                                Visibility="{Binding IsNormalMatch, Converter={StaticResource BoolToVis}}"
+                                ContentTemplate="{StaticResource WinContentTemplate}" Content="" />
+                        <TextBox Grid.Column="1" Style="{StaticResource ScoreBoxStyle}"
+                                 Text="{Binding ScoreBText, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsPlayoff, Converter={StaticResource BoolToVis}}"
+                                 GotKeyboardFocus="ScoreBox_GotKeyboardFocus"
+                                 ToolTip="Spielpunkte Team unten" AutomationProperties.Name="Spielpunkte Team unten">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SaveScoreCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

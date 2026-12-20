@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <Platforms>AnyCPU;x64</Platforms>
+    <RootNamespace>TbeTournamentManager.Wpf</RootNamespace>
+    <AssemblyName>TbeTournamentManager.Wpf</AssemblyName>
+    <ApplicationIcon>Assets\Images\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <!-- Audiodateien werden nicht mitgeliefert: Rundenmusik kommt aus dem in der Einstellung gewählten Musikordner,
+       Start- und Stop-Sound sind dort frei wählbare Dateien. Ein lokaler Ordner Assets\Audio
+       gehört nicht zum Projekt und landet nicht im Build. -->
+  <ItemGroup>
+    <None Remove="Assets\Audio\**" />
+  </ItemGroup>
+
+  <!-- Bilder: Vereinslogo und Feldgrafik.
+       Knöpfe und Symbole sind Vektor-Icons (Segoe MDL2 Assets) bzw. Vektorgrafiken im XAML. -->
+  <ItemGroup>
+    <Resource Include="Assets\Images\*.png" />
+    <Resource Include="Assets\Images\app.ico" />
+  </ItemGroup>
+
+  <!-- Eigene Datenbank-Kopie für die WPF-App -->
+  <ItemGroup>
+    <None Update="Data\tournament.db">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,78 @@
+<Window x:Class="TbeTournamentManager.Wpf.Views.RulesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:TbeTournamentManager.Wpf.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:RulesViewModel}"
+        Icon="/Assets/Images/app.ico" Title="Turnierregeln" Width="1280" Height="880" MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource ForegroundBrush}">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="ApplicationCommands.Close" />
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <!-- ein Regelblock: Symbol + Überschrift, darunter die Regeln mit Aufzählungszeichen -->
+        <DataTemplate x:Key="SectionTemplate" DataType="{x:Type vm:RuleSection}">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16" Padding="22,18">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource AccentGreenBrush}">
+                            <TextBlock Text="{Binding Icon}" Style="{StaticResource IconTextStyle}" FontSize="18" Foreground="White" />
+                        </Border>
+                        <TextBlock Text="{Binding Title}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="21"
+                                   VerticalAlignment="Center" Margin="14,0,0,0" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Rules}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:RuleItem}">
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Marker}" FontFamily="Segoe UI" FontWeight="Bold" FontSize="16"
+                                               Foreground="{StaticResource AccentGoldBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontFamily="Segoe UI" FontSize="16"
+                                               TextWrapping="Wrap" LineHeight="23" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="20,16,20,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+            <TextBlock Text="&#xE82D;" Style="{StaticResource IconTextStyle}" FontSize="24"
+                       Foreground="{StaticResource AccentGoldBrush}" Margin="0,0,12,0" />
+            <TextBlock Text="Turnierregeln" Style="{StaticResource HeadingTextStyle}" FontWeight="SemiBold" />
+            <TextBlock Text="Schließen mit Esc" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14"
+                       VerticalAlignment="Center" Margin="18,4,0,0" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ItemsControl ItemsSource="{Binding LeftSections}" ItemTemplate="{StaticResource SectionTemplate}" Focusable="False" />
+                <ItemsControl Grid.Column="2" ItemsSource="{Binding RightSections}" ItemTemplate="{StaticResource SectionTemplate}" Focusable="False" />
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

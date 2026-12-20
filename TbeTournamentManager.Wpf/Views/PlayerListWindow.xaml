@@ -1,0 +1,653 @@
+<Window x:Class="TbeTournamentManager.Wpf.Views.PlayerListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:TbeTournamentManager.Wpf.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:PlayerListViewModel}"
+        Icon="/Assets/Images/app.ico" Title="Spieler-Tabelle" Width="1180" Height="780" MinWidth="900" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="de-DE"
+        Closing="Window_Closing" PreviewKeyDown="Window_PreviewKeyDown"
+        Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource ForegroundBrush}">
+
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding AddPlayerCommand}" />
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Filter-Knopf (Alle / Aktiv / Deaktiviert) mit Zähler -->
+        <Style x:Key="FilterPillStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" CornerRadius="18" Padding="16,7" Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceAltBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBlueBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBlueBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CountBadgeStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="7,0" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="MinWidth" Value="24" />
+            <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+        </Style>
+
+        <!-- Eingabefeld in einer Tabellenzelle: flach, erst beim Bearbeiten mit Rahmen -->
+        <Style x:Key="CellBoxStyle" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+            <Setter Property="CaretBrush" Value="White" />
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBlueBrush}" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,3" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" CornerRadius="5" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"
+                                Padding="6,2">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
+                                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsReadOnly" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource SeparatorBrush}" />
+                            </MultiTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource BackgroundBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBlueBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsReadOnly" Value="True">
+                                <Setter Property="Cursor" Value="Arrow" />
+                                <Setter TargetName="Bd" Property="Background" Value="Transparent" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent" />
+                            </Trigger>
+                            <Trigger Property="Validation.HasError" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                                <Setter Property="ToolTip" Value="Bitte eine ganze Zahl eingeben" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Validation.ErrorTemplate">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <AdornedElementPlaceholder />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NumberBoxStyle" TargetType="TextBox" BasedOn="{StaticResource CellBoxStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- die einzige Zahl, die man in der Tabelle eingibt: dezent als Eingabefeld erkennbar -->
+        <Style x:Key="EditableNumberBoxStyle" TargetType="TextBox" BasedOn="{StaticResource NumberBoxStyle}">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBlueBrush}" />
+        </Style>
+
+        <Style x:Key="CounterBoxStyle" TargetType="TextBox" BasedOn="{StaticResource NumberBoxStyle}">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        </Style>
+
+        <!-- Umschalter Herr / Dame -->
+        <Style x:Key="GenderToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="ToolTip" Value="Klicken zum Umschalten zwischen Herr und Dame" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" CornerRadius="12" Padding="12,3" MinWidth="76"
+                                Background="{StaticResource AccentBlueSoftBrush}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock x:Name="Sym" Text="♂" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource AccentBlueBrush}" />
+                                <TextBlock x:Name="Txt" Text="Herr" FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Foreground="{StaticResource AccentBlueBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HighlightSoftBrush}" />
+                                <Setter TargetName="Sym" Property="Text" Value="♀" />
+                                <Setter TargetName="Sym" Property="Foreground" Value="{StaticResource HighlightBrush}" />
+                                <Setter TargetName="Txt" Property="Text" Value="Dame" />
+                                <Setter TargetName="Txt" Property="Foreground" Value="{StaticResource HighlightBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Häkchen „Deaktiviert“ -->
+        <Style x:Key="DisableCheckStyle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Box" Width="24" Height="24" CornerRadius="6" BorderThickness="2"
+                                BorderBrush="{StaticResource SeparatorBrush}" Background="Transparent">
+                            <TextBlock x:Name="Mark" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource TextSecondaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource DangerBrush}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBlueBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- schmale, dunkle Bildlaufleiste -->
+        <Style x:Key="ThumbStyle" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="Bd" CornerRadius="4" Background="{StaticResource SeparatorBrush}" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource TextTertiaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="MinWidth" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border Background="Transparent" Padding="2,4">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ThumbStyle}" />
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- dunkle Tabelle -->
+        <Style x:Key="DarkGridStyle" TargetType="DataGrid">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="RowBackground" Value="Transparent" />
+            <Setter Property="AlternatingRowBackground" Value="#0AFFFFFF" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource CardBorderBrush}" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="RowHeight" Value="44" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="CanUserReorderColumns" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="SelectionUnit" Value="FullRow" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}" />
+                        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                        <Setter Property="FontFamily" Value="Segoe UI" />
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="Padding" Value="11,0" />
+                        <Setter Property="Height" Value="40" />
+                        <Setter Property="HorizontalContentAlignment" Value="Left" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridColumnHeader">
+                                    <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource CardBorderBrush}"
+                                            BorderThickness="0,0,0,1" Padding="{TemplateBinding Padding}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ContentPresenter VerticalAlignment="Center"
+                                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                            <TextBlock x:Name="Arrow" Grid.Column="1" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                                       Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                                       Foreground="{StaticResource AccentBlueBrush}" />
+                                            <Thumb x:Name="PART_RightHeaderGripper" Grid.Column="1" HorizontalAlignment="Right"
+                                                   Width="6" Margin="0,0,-14,0" Opacity="0" Cursor="SizeWE" />
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Foreground" Value="White" />
+                                        </Trigger>
+                                        <Trigger Property="SortDirection" Value="Ascending">
+                                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;" />
+                                            <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </Trigger>
+                                        <Trigger Property="SortDirection" Value="Descending">
+                                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70D;" />
+                                            <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="CellStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridCell">
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="RowStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridRow">
+                        <EventSetter Event="GotKeyboardFocus" Handler="Row_GotKeyboardFocus" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentBlueSoftBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24,20,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Kopf: Titel mit Übersicht, rechts die Suche -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <Border Width="46" Height="46" CornerRadius="12" Background="{StaticResource AccentGreenBrush}">
+                    <TextBlock Text="&#xE716;" Style="{StaticResource IconTextStyle}" FontSize="22" Foreground="White" />
+                </Border>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Spieler" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="26" />
+                    <TextBlock Text="{Binding Summary}" FontFamily="Segoe UI" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Grid.Column="1" Width="300" Height="40" CornerRadius="20" VerticalAlignment="Center"
+                    Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                <Grid Margin="14,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="15" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="Name suchen …  (Strg+F)" FontFamily="Segoe UI" FontSize="15" Margin="10,0,0,0"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextTertiaryBrush}" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBox x:Name="SearchBox" Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White"
+                             FontFamily="Segoe UI" FontSize="15" Margin="8,0,0,0" VerticalContentAlignment="Center" />
+                    <Button Grid.Column="2" Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                            ToolTip="Suche leeren" Cursor="Hand" Click="ClearSearch_Click" Padding="6"
+                            Foreground="{StaticResource TextSecondaryBrush}" Background="Transparent" BorderThickness="0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="10">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Filter -->
+        <Grid Grid.Row="1" Margin="0,20,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <RadioButton GroupName="Filter" IsChecked="{Binding IsFilterAll}" Style="{StaticResource FilterPillStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Alle" />
+                        <Border Style="{StaticResource CountBadgeStyle}">
+                            <TextBlock Text="{Binding TotalCount}" FontSize="13" HorizontalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton GroupName="Filter" IsChecked="{Binding IsFilterActive}" Style="{StaticResource FilterPillStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Aktiv" />
+                        <Border Style="{StaticResource CountBadgeStyle}">
+                            <TextBlock Text="{Binding ActiveCount}" FontSize="13" HorizontalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton GroupName="Filter" IsChecked="{Binding IsFilterDisabled}" Style="{StaticResource FilterPillStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Deaktiviert" />
+                        <Border Style="{StaticResource CountBadgeStyle}">
+                            <TextBlock Text="{Binding DisabledCount}" FontSize="13" HorizontalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </RadioButton>
+            </StackPanel>
+
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontFamily="Segoe UI" FontSize="13"
+                       Foreground="{StaticResource TextTertiaryBrush}"
+                       Text="Zum Sortieren auf eine Spaltenüberschrift klicken" />
+        </Grid>
+
+        <!-- Tabelle -->
+        <Border Grid.Row="2" CornerRadius="12" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" ClipToBounds="True">
+            <Grid>
+                <DataGrid x:Name="PlayersGrid" ItemsSource="{Binding PlayersView}" SelectedItem="{Binding SelectedRow}"
+                          Style="{StaticResource DarkGridStyle}" KeyboardNavigation.TabNavigation="Continue">
+                    <DataGrid.Columns>
+                        <!-- Markierung: ungespeichert -->
+                        <DataGridTemplateColumn Width="14" CanUserSort="False" CanUserResize="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource AccentGoldBrush}" Margin="6,0,0,0"
+                                             ToolTip="Noch nicht gespeichert"
+                                             Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Nr." Width="56" SortMemberPath="Id">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <TextBlock FontFamily="Segoe UI" FontSize="14" Margin="11,0,0,0"
+                                               Foreground="{StaticResource TextTertiaryBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{Binding Id}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                        <Setter Property="Text" Value="neu" />
+                                                        <Setter Property="Foreground" Value="{StaticResource AccentGoldBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Name" Width="3*" MinWidth="200" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                 IsReadOnly="{Binding IsInTournament}" FontWeight="SemiBold"
+                                                 Style="{StaticResource CellBoxStyle}" />
+                                        <TextBlock Grid.Column="1" Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                                   Margin="0,0,10,0" VerticalAlignment="Center" Background="Transparent"
+                                                   Foreground="{StaticResource TextTertiaryBrush}" ToolTip="{Binding LockHint}"
+                                                   Visibility="{Binding IsInTournament, Converter={StaticResource BoolToVis}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Geschlecht" Width="120" SortMemberPath="Gender">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <!-- sofort übernehmen: sonst schreibt die Tabelle den Wert erst beim Verlassen der Zeile zurück -->
+                                    <ToggleButton IsChecked="{Binding IsFemale, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GenderToggleStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Stärke" Width="86" SortMemberPath="Strength">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <TextBox Text="{Binding Strength, Mode=OneWay}" FontWeight="SemiBold" IsReadOnly="True" Focusable="False" IsTabStop="False"
+                                             ToolTip="Aktuelle Stärke: ändert sich im Turnier durch Siege und Niederlagen. Wird beim Speichern einer geänderten Start-Stärke und bei jedem neuen Turnier auf die Start-Stärke gesetzt."
+                                             Style="{StaticResource NumberBoxStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Start-Stärke" Width="110" SortMemberPath="StrengthOrigin">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <TextBox Text="{Binding StrengthOrigin, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                                             ToolTip="Mit dieser Stärke startet der Spieler in jedes neue Turnier. Eine Änderung gilt beim Speichern auch gleich als Stärke."
+                                             Style="{StaticResource EditableNumberBoxStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Schleifchen" Width="104" SortMemberPath="Points">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <TextBox Text="{Binding Points, Mode=OneWay, TargetNullValue=''}" IsReadOnly="True" Focusable="False" IsTabStop="False"
+                                             ToolTip="Wird im Turnier automatisch gezählt"
+                                             Style="{StaticResource CounterBoxStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Spiele" Width="78" SortMemberPath="PlayedMatches">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <TextBox Text="{Binding PlayedMatches, Mode=OneWay, TargetNullValue=''}" IsReadOnly="True" Focusable="False" IsTabStop="False"
+                                             ToolTip="Wird im Turnier automatisch gezählt"
+                                             Style="{StaticResource CounterBoxStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Ausgesetzt" Width="100" SortMemberPath="SkippedTime">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <TextBox Text="{Binding SkippedTime, Mode=OneWay}" IsReadOnly="True" Focusable="False" IsTabStop="False"
+                                             ToolTip="Wird im Turnier automatisch gezählt"
+                                             Style="{StaticResource CounterBoxStyle}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Deaktiviert" Width="104" SortMemberPath="IsDisabled">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayerRow}">
+                                    <CheckBox IsChecked="{Binding IsDisabled, UpdateSourceTrigger=PropertyChanged}"
+                                              Style="{StaticResource DisableCheckStyle}"
+                                              ToolTip="Deaktivierte Spieler werden nicht ausgelost und erscheinen nicht in der Punkteliste" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- leere Liste -->
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding VisibleCount}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="&#xE716;" FontFamily="{StaticResource IconFont}" FontSize="40" HorizontalAlignment="Center"
+                               Foreground="{StaticResource TextTertiaryBrush}" />
+                    <TextBlock Text="{Binding EmptyText}" FontFamily="Segoe UI" FontSize="16" Margin="0,12,0,0"
+                               HorizontalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Fuß: links Neuer Spieler / Löschen und Status, rechts Verwerfen / Speichern -->
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <Button Command="{Binding AddPlayerCommand}" Style="{StaticResource TextButtonStyle}" Margin="0,0,8,0"
+                        ToolTip="Neuen Spieler anlegen (Strg+N)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                        <TextBlock Text="Neuer Spieler" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding DeleteCommand}" Style="{StaticResource TextButtonStyle}"
+                        ToolTip="Gewählten Spieler löschen. Wer im laufenden Turnier mitspielt, kann nur deaktiviert werden.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"
+                                   Foreground="{StaticResource DangerBrush}" />
+                        <TextBlock Text="Löschen" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontFamily="Segoe UI" FontSize="14" Margin="20,0"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondaryBrush}" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Border CornerRadius="14" Padding="12,5" Margin="0,0,14,0" VerticalAlignment="Center"
+                        Background="{StaticResource AccentGoldSoftBrush}"
+                        Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource AccentGoldBrush}" VerticalAlignment="Center" />
+                        <TextBlock FontFamily="Segoe UI" FontSize="14" Margin="8,0,0,0" Foreground="{StaticResource AccentGoldBrush}">
+                            <Run Text="{Binding UnsavedCount, Mode=OneWay}" /><Run Text=" ungespeichert" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <Button Content="Verwerfen" Command="{Binding DiscardCommand}" Style="{StaticResource TextButtonStyle}"
+                        Margin="0,0,8,0" ToolTip="Alle ungespeicherten Änderungen zurücknehmen" />
+                <Button Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="150"
+                        ToolTip="Alle Änderungen speichern (Strg+S)" Click="Save_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" />
+                        <TextBlock Text="Speichern" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

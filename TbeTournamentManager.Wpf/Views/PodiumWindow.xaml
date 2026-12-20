@@ -1,0 +1,246 @@
+<Window x:Class="TbeTournamentManager.Wpf.Views.PodiumWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:TbeTournamentManager.Wpf.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:PodiumViewModel}"
+        Icon="/Assets/Images/app.ico" Title="Plätze" Width="980" Height="820" MinWidth="720" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="de-DE"
+        Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource ForegroundBrush}">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/TbeTournamentManager.Wpf;component/Themes/DarkGrid.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+            <!-- Medaillenfarbe je Platz (Tag = Platz) -->
+            <Style x:Key="MedalBorderStyle" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource BronzeBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Rank}" Value="1">
+                        <Setter Property="Background" Value="{StaticResource AccentGoldBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Rank}" Value="2">
+                        <Setter Property="Background" Value="{StaticResource SilverBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- Name auf dem Treppchen: groß, nach Geschlecht gefärbt -->
+            <Style x:Key="PodiumNameStyle" TargetType="TextBlock" BasedOn="{StaticResource NameCellStyle}">
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Margin" Value="0,2" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="TextAlignment" Value="Center" />
+            </Style>
+
+            <!-- Status-Kennzeichen in der Tabelle -->
+            <Style x:Key="StatusChipStyle" TargetType="Border">
+                <Setter Property="CornerRadius" Value="11" />
+                <Setter Property="Padding" Value="10,3" />
+                <Setter Property="Margin" Value="11,0,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Status}" Value="wird ausgespielt">
+                        <Setter Property="Background" Value="{StaticResource AccentGoldSoftBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Status}" Value="ausgespielt">
+                        <Setter Property="Background" Value="{StaticResource AccentGreenSoftBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="StatusChipTextStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Status}" Value="wird ausgespielt">
+                        <Setter Property="Foreground" Value="{StaticResource AccentGoldBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Status}" Value="ausgespielt">
+                        <Setter Property="Foreground" Value="{StaticResource AccentGreenBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="24,20,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Kopf: Titel, rechts der Stand -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="46" Height="46" CornerRadius="12" Background="{StaticResource AccentGoldBrush}">
+                    <TextBlock Text="&#xE734;" Style="{StaticResource IconTextStyle}" FontSize="22" Foreground="White" />
+                </Border>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Plätze" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="26" />
+                    <TextBlock Text="{Binding Headline}" FontFamily="Segoe UI" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Grid.Column="1" CornerRadius="16" Padding="14,6" VerticalAlignment="Center">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource AccentGreenSoftBrush}" />
+                        <Setter Property="Tag" Value="{StaticResource AccentGreenBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsPending}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentGoldSoftBrush}" />
+                                <Setter Property="Tag" Value="{StaticResource AccentGoldBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                             Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" />
+                    <TextBlock Text="{Binding StatusText}" FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"
+                               Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Siegertreppchen: Platz 2 – 1 – 3 -->
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Steps}" Margin="0,22,0,18" Focusable="False"
+                      AutomationProperties.Name="Siegertreppchen">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:PodiumStep}">
+                    <StackPanel VerticalAlignment="Bottom" Margin="8,0">
+                        <!-- Namen über dem Sockel -->
+                        <ItemsControl ItemsSource="{Binding Players}" Focusable="False" Margin="0,0,0,4">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlayoffName}">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource PodiumNameStyle}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Points}" FontFamily="Segoe UI" FontSize="14" HorizontalAlignment="Center"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="wird noch ausgespielt" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,2,0,0" Foreground="{StaticResource AccentGoldBrush}"
+                                   Visibility="{Binding IsPending, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- Sockel in Medaillenfarbe -->
+                        <Border Height="{Binding PedestalHeight}" CornerRadius="12,12,0,0" Margin="0,10,0,0"
+                                Style="{StaticResource MedalBorderStyle}">
+                            <TextBlock Text="{Binding Rank}" FontFamily="Segoe UI" FontSize="34" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#1B1D22" />
+                        </Border>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Tabelle aller Plätze rund ums Podium -->
+        <Border Grid.Row="2" CornerRadius="12" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding Rows}" Style="{StaticResource DarkGridStyle}" CanUserSortColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Platz" Width="86">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:PodiumRow}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource RankBadgeStyle}">
+                                        <TextBlock Text="{Binding Rank}" Style="{StaticResource RankTextStyle}" />
+                                    </Border>
+                                    <TextBlock Text="=" FontFamily="Segoe UI" FontSize="15" Margin="6,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{StaticResource TextTertiaryBrush}" ToolTip="Geteilter Platz"
+                                               Visibility="{Binding Shared, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Name" Width="2*" MinWidth="160">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:PodiumRow}">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource NameCellStyle}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Status" Width="150">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:PodiumRow}">
+                                <Border Style="{StaticResource StatusChipStyle}">
+                                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusChipTextStyle}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Schleifchen" Width="104">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:PodiumRow}">
+                                <TextBlock Text="{Binding Points}" Style="{StaticResource NumberCellStyle}" FontWeight="Bold"
+                                           FontSize="17" Foreground="{StaticResource ForegroundBrush}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Punkte Stechen" Width="124">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:PodiumRow}">
+                                <TextBlock Text="{Binding TablePoints}" Style="{StaticResource NumberCellStyle}"
+                                           ToolTip="Sieg 2, Unentschieden 1, Niederlage 0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="S / U / N" Width="104">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:PodiumRow}">
+                                <TextBlock Text="{Binding Record}" Style="{StaticResource NumberCellStyle}"
+                                           ToolTip="Siege / Unentschieden / Niederlagen im Stechen" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Spielpunkte" Width="110">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:PodiumRow}">
+                                <TextBlock Text="{Binding Score}" Style="{StaticResource NumberCellStyle}"
+                                           ToolTip="Erzielte : erhaltene Spielpunkte im Stechen" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Fuß -->
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Hint}" FontFamily="Segoe UI" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{StaticResource TextSecondaryBrush}" />
+            <Button Grid.Column="1" Content="Schließen" IsCancel="True" IsDefault="True" Click="Close_Click" MinWidth="130"
+                    Margin="20,0,0,0" Style="{StaticResource PrimaryButtonStyle}" />
+        </Grid>
+    </Grid>
+</Window>
