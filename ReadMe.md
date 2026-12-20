@@ -34,4 +34,7 @@ Technik: C# / WPF (.NET 8), SQLite, NAudio, CommunityToolkit.Mvvm.
 
 ## Lizenz
 
-[MIT](LICENSE)
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Ausgenommen ist das Vereinslogo des TB Eltville
+(`TbeTournamentManager.Wpf/Assets/Images/logo.png`): Es ist nicht Teil der MIT-Lizenz und darf ohne Zustimmung
+des Vereins nicht anderweitig verwendet werden. Lizenzen der verwendeten Bibliotheken:
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

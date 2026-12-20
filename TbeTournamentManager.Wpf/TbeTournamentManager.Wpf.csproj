@@ -33,6 +33,12 @@
     <Resource Include="Assets\Images\app.ico" />
   </ItemGroup>
 
+  <!-- Lizenz und Hinweise zu Drittanbieter-Komponenten liegen der fertigen Version bei -->
+  <ItemGroup>
+    <None Include="..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Eigene Datenbank-Kopie für die WPF-App -->
   <ItemGroup>
     <None Update="Data\tournament.db">
