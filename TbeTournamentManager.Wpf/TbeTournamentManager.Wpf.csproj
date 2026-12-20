@@ -11,7 +11,7 @@
     <AssemblyName>TbeTournamentManager.Wpf</AssemblyName>
     <ApplicationIcon>Assets\Images\app.ico</ApplicationIcon>
     <!-- Version der nächsten Veröffentlichung; build-release.ps1 baut damit die ZIP und zählt danach hoch -->
-    <Version>0.9.0</Version>
+    <Version>0.9.1</Version>
     <Product>Schleifchenturnier Manager</Product>
     <Company>TB-Eltville e.V.</Company>
   </PropertyGroup>
